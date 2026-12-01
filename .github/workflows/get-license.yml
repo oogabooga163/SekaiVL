@@ -1,0 +1,26 @@
+name: Generate Unity Personal License
+on: [workflow_dispatch]
+
+jobs:
+  get-license:
+    runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-2022.3.62f2-base-3
+    steps:
+      - name: Activate Personal License via CLI
+        run: |
+          xvfb-run --auto-servernum unity-editor \
+            -batchmode \
+            -nographics \
+            -quit \
+            -username "${{ secrets.UNITY_EMAIL }}" \
+            -password "${{ secrets.UNITY_PASSWORD }}" \
+            -logFile /dev/stdout
+          mkdir -p license_out
+          cp /root/.local/share/unity3d/Unity/Unity_lic.ulf license_out/Unity_lic.ulf
+
+      - name: Upload License Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unity_lic
+          path: license_out/Unity_lic.ulf
